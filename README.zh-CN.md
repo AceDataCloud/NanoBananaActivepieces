@@ -6,7 +6,7 @@
 
 ## 1. 官方安装入口与实例安装
 
-参照 [Activepieces 官方社区发布文档](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community)。CE 0.92.2+ 管理员进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，输入包名与版本 `0.1.3`。安装后在流程搜索 **Nano Banana**，核对 **Nano Banana**、Ace Logo 和创建/查询两个动作。
+参照 [Activepieces 官方社区发布文档](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community)。CE 0.92.2+ 管理员进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，输入包名与已发布版本（本次目标为 `0.1.4`）。安装后在流程搜索 **Nano Banana**，核对 **Nano Banana** 的名称、图标和创建/查询两个动作。
 
 ![官方文档中的安装弹窗，仅作界面参考](docs/screenshots/install-piece.png)
 
