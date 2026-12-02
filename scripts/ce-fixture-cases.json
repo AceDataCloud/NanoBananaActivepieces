@@ -1,0 +1,720 @@
+{
+  "logoSha256": "047c3d1a8252a18ccfb65ac09f3f1e2a87ea70525db01fd54f5d70bc312d9814",
+  "cases": [
+    {
+      "name": "submit_once",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Make it blue",
+        "image_urls": "https://example.test/a.png",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "1K"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "edit",
+        "model": "nano-banana-2-lite",
+        "prompt": "Make it blue",
+        "image_urls": [
+          "https://example.test/a.png"
+        ],
+        "count": 1,
+        "resolution": "1K",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "trace_id": "",
+        "media_urls": [],
+        "data": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        },
+        "result": {
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "pending_original",
+      "action": "nano_banana_task_retrieve",
+      "input": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "wait_seconds": 0
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "c823e997-ace8-422a-a59a-7480aace2d56"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "trace_id": "fixture-original-trace",
+          "finished_at": null,
+          "response": {
+            "success": true,
+            "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+            "data": [
+              {
+                "image_url": "https://example.test/preview.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "trace_id": "fixture-original-trace",
+        "media_urls": [],
+        "data": [
+          {}
+        ],
+        "result": {
+          "success": true,
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "data": [
+            {}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "succeeded_original",
+      "action": "nano_banana_task_retrieve",
+      "input": {
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "wait_seconds": 0
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "c823e997-ace8-422a-a59a-7480aace2d56"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "trace_id": "fixture-original-trace",
+          "finished_at": 1700000000,
+          "response": {
+            "success": true,
+            "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+            "data": [
+              {
+                "image_url": "https://example.test/final.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "status": "succeeded",
+        "success": true,
+        "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+        "trace_id": "fixture-original-trace",
+        "media_urls": [
+          "https://example.test/final.png"
+        ],
+        "data": [
+          {
+            "image_url": "https://example.test/final.png"
+          }
+        ],
+        "result": {
+          "success": true,
+          "task_id": "c823e997-ace8-422a-a59a-7480aace2d56",
+          "data": [
+            {
+              "image_url": "https://example.test/final.png"
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "edit_multiple",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Combine",
+        "image_urls": "[\"https://example.test/a.png\",\"http://example.test/b.jpg\"]",
+        "model": "nano-banana-2.1",
+        "count": 2,
+        "resolution": "4K"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "edit",
+        "model": "nano-banana-2.1",
+        "prompt": "Combine",
+        "image_urls": [
+          "https://example.test/a.png",
+          "http://example.test/b.jpg"
+        ],
+        "count": 2,
+        "resolution": "4K",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "multiple-task"
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "multiple-task",
+        "trace_id": "",
+        "media_urls": [],
+        "data": {
+          "task_id": "multiple-task"
+        },
+        "result": {
+          "task_id": "multiple-task"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "edit_inline_auto",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Recolor",
+        "image_urls": "data:image/png;base64,aGVsbG8=",
+        "model": "nano-banana-pro:official",
+        "count": 1,
+        "resolution": "2K",
+        "aspect_ratio": "auto"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "edit",
+        "model": "nano-banana-pro:official",
+        "prompt": "Recolor",
+        "image_urls": [
+          "data:image/png;base64,aGVsbG8="
+        ],
+        "count": 1,
+        "resolution": "2K",
+        "aspect_ratio": "auto",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "inline-task"
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "inline-task",
+        "trace_id": "",
+        "media_urls": [],
+        "data": {
+          "task_id": "inline-task"
+        },
+        "result": {
+          "task_id": "inline-task"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "edit_missing_reference",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Edit",
+        "image_urls": " ",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "1K"
+      },
+      "route": null,
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "reference images"
+    },
+    {
+      "name": "edit_bad_reference",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Edit",
+        "image_urls": "not-a-url",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "1K"
+      },
+      "route": null,
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "reference images"
+    },
+    {
+      "name": "edit_lite_4k",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Edit",
+        "image_urls": "https://example.test/a.png",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "4K"
+      },
+      "route": null,
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "1K only"
+    },
+    {
+      "name": "generate_21_4k",
+      "action": "nano_banana_generate_image",
+      "input": {
+        "prompt": "Landscape",
+        "model": "nano-banana-2.1",
+        "count": 1,
+        "resolution": "4K",
+        "aspect_ratio": "3:2"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "generate",
+        "model": "nano-banana-2.1",
+        "prompt": "Landscape",
+        "count": 1,
+        "resolution": "4K",
+        "aspect_ratio": "3:2",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "generate-task"
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "generate-task",
+        "trace_id": "",
+        "media_urls": [],
+        "data": {
+          "task_id": "generate-task"
+        },
+        "result": {
+          "task_id": "generate-task"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "generate_lite_4k",
+      "action": "nano_banana_generate_image",
+      "input": {
+        "prompt": "Landscape",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "4K",
+        "aspect_ratio": "1:1"
+      },
+      "route": null,
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "1K only"
+    },
+    {
+      "name": "batch_mixed",
+      "action": "nano_banana_tasks_retrieve_batch",
+      "input": {
+        "ids": "first,second\nmissing"
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve_batch",
+        "ids": [
+          "first",
+          "second",
+          "missing"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "second",
+              "finished_at": null,
+              "response": {
+                "data": [
+                  {
+                    "image_url": "https://example.test/preview.png"
+                  }
+                ]
+              }
+            },
+            null,
+            {
+              "id": "first",
+              "finished_at": 1,
+              "response": {
+                "success": true,
+                "task_id": "first",
+                "data": [
+                  {
+                    "image_url": "https://example.test/first.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "",
+        "trace_id": "",
+        "media_urls": [
+          "https://example.test/first.png"
+        ],
+        "data": [
+          {
+            "status": "succeeded",
+            "success": true,
+            "task_id": "first",
+            "trace_id": "",
+            "media_urls": [
+              "https://example.test/first.png"
+            ],
+            "data": [
+              {
+                "image_url": "https://example.test/first.png"
+              }
+            ],
+            "result": {
+              "success": true,
+              "task_id": "first",
+              "data": [
+                {
+                  "image_url": "https://example.test/first.png"
+                }
+              ]
+            }
+          },
+          {
+            "status": "pending",
+            "success": false,
+            "task_id": "second",
+            "trace_id": "",
+            "media_urls": [],
+            "data": [
+              {}
+            ],
+            "result": {
+              "data": [
+                {}
+              ]
+            }
+          },
+          {
+            "status": "not_found",
+            "success": false,
+            "task_id": "missing",
+            "trace_id": "",
+            "media_urls": [],
+            "data": null,
+            "result": null
+          }
+        ],
+        "result": {
+          "items": [
+            {
+              "status": "succeeded",
+              "success": true,
+              "task_id": "first",
+              "trace_id": "",
+              "media_urls": [
+                "https://example.test/first.png"
+              ],
+              "data": [
+                {
+                  "image_url": "https://example.test/first.png"
+                }
+              ],
+              "result": {
+                "success": true,
+                "task_id": "first",
+                "data": [
+                  {
+                    "image_url": "https://example.test/first.png"
+                  }
+                ]
+              }
+            },
+            {
+              "status": "pending",
+              "success": false,
+              "task_id": "second",
+              "trace_id": "",
+              "media_urls": [],
+              "data": [
+                {}
+              ],
+              "result": {
+                "data": [
+                  {}
+                ]
+              }
+            },
+            {
+              "status": "not_found",
+              "success": false,
+              "task_id": "missing",
+              "trace_id": "",
+              "media_urls": [],
+              "data": null,
+              "result": null
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "batch_duplicate",
+      "action": "nano_banana_tasks_retrieve_batch",
+      "input": {
+        "ids": "first,first"
+      },
+      "route": null,
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "unique"
+    },
+    {
+      "name": "batch_wrong_id",
+      "action": "nano_banana_tasks_retrieve_batch",
+      "input": {
+        "ids": "first"
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve_batch",
+        "ids": [
+          "first"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "other",
+              "finished_at": null
+            }
+          ]
+        }
+      },
+      "expected": null,
+      "error": "original tasks"
+    },
+    {
+      "name": "task_not_found",
+      "action": "nano_banana_task_retrieve",
+      "input": {
+        "task_id": "missing",
+        "wait_seconds": 0
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "missing"
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      },
+      "expected": null,
+      "error": "Task not found"
+    },
+    {
+      "name": "wrong_task",
+      "action": "nano_banana_task_retrieve",
+      "input": {
+        "task_id": "requested",
+        "wait_seconds": 0
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "requested"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "different",
+          "finished_at": null
+        }
+      },
+      "expected": null,
+      "error": "original task"
+    },
+    {
+      "name": "finished_no_image",
+      "action": "nano_banana_task_retrieve",
+      "input": {
+        "task_id": "empty",
+        "wait_seconds": 0
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "empty"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "empty",
+          "finished_at": 1,
+          "response": {
+            "success": true,
+            "task_id": "empty",
+            "data": []
+          }
+        }
+      },
+      "expected": null,
+      "error": "no final image"
+    },
+    {
+      "name": "failed_original",
+      "action": "nano_banana_task_retrieve",
+      "input": {
+        "task_id": "failed",
+        "wait_seconds": 0
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve",
+        "id": "failed"
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "id": "failed",
+          "finished_at": 1,
+          "response": {
+            "success": false,
+            "task_id": "failed",
+            "error": {
+              "message": "fixture-private"
+            },
+            "data": [
+              {
+                "image_url": "https://example.test/preview.png"
+              }
+            ]
+          }
+        }
+      },
+      "expected": {
+        "status": "failed",
+        "success": false,
+        "task_id": "failed",
+        "trace_id": "",
+        "media_urls": [],
+        "data": [
+          {}
+        ],
+        "result": {
+          "success": false,
+          "task_id": "failed",
+          "error": "Operation failed; inspect its task or trace ID.",
+          "data": [
+            {}
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "missing_submission_id",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Missing",
+        "image_urls": "https://example.test/missing.png",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "1K"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "edit",
+        "model": "nano-banana-2-lite",
+        "prompt": "Missing",
+        "image_urls": [
+          "https://example.test/missing.png"
+        ],
+        "count": 1,
+        "resolution": "1K",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {}
+      },
+      "expected": null,
+      "error": "request history"
+    },
+    {
+      "name": "rate_limited_no_retry",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Limit",
+        "image_urls": "https://example.test/limit.png",
+        "model": "nano-banana-2-lite",
+        "count": 1,
+        "resolution": "1K"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "edit",
+        "model": "nano-banana-2-lite",
+        "prompt": "Limit",
+        "image_urls": [
+          "https://example.test/limit.png"
+        ],
+        "count": 1,
+        "resolution": "1K",
+        "async": true
+      },
+      "response": {
+        "status": 429,
+        "body": {
+          "error": "fixture-private"
+        }
+      },
+      "expected": null,
+      "error": "429"
+    }
+  ]
+}
