@@ -1,5 +1,4 @@
 import Ajv2020 from 'ajv/dist/2020';
-import { HttpMethod } from '@activepieces/pieces-common';
 import { httpClient } from './secure-http';
 
 import { endpoints, serviceName, taskPath, type EndpointSpec } from './contracts';
@@ -7,7 +6,7 @@ import { endpoints, serviceName, taskPath, type EndpointSpec } from './contracts
 type Values = Record<string, unknown>;
 type JsonSchema = Record<string, unknown>;
 type PreparedRequest = {
-  method: HttpMethod;
+  method: string;
   path: string;
   body: Values;
   query: Values;
@@ -202,7 +201,7 @@ export function prepareRequest(tool: string, props: Values): PreparedRequest {
     if (params.confirm !== true) throw new Error('Set Confirm to true for deletion or archive.');
   }
   return {
-    method: endpoint.method as HttpMethod,
+    method: endpoint.method,
     path,
     body,
     query,
@@ -227,7 +226,7 @@ async function request(token: string, prepared: PreparedRequest): Promise<unknow
         'Content-Type': 'application/json',
         ...prepared.headers,
       },
-      body: prepared.method === HttpMethod.GET || prepared.method === HttpMethod.DELETE ? undefined : prepared.body,
+      body: prepared.method === 'GET' || prepared.method === 'DELETE' ? undefined : prepared.body,
       retries: prepared.readOnly ? 2 : 0,
     });
     return response.body;
@@ -341,7 +340,7 @@ export async function invoke(tool: string, props: Values, token: string): Promis
     if (!Number.isInteger(wait) || wait < 0 || wait > 240) throw new Error('Wait seconds must be between 0 and 240.');
     const deadline = Date.now() + wait * 1000;
     while (true) {
-      const response = await request(token, { method: HttpMethod.POST, path: taskPath, body: lookup, query: {}, headers: {}, readOnly: true, asynchronous: false, operation: 'task' });
+      const response = await request(token, { method: 'POST', path: taskPath, body: lookup, query: {}, headers: {}, readOnly: true, asynchronous: false, operation: 'task' });
       const result = normalizeResult(response, id || string(object(response).id), { retrieved: true, partialAllowed });
       if (result.status !== 'pending' || Date.now() >= deadline) return result;
       await new Promise((resolve) => setTimeout(resolve, Math.min(5000, Math.max(0, deadline - Date.now()))));
