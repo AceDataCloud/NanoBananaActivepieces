@@ -14,8 +14,8 @@ The screenshot is an official Activepieces documentation reference retrieved on 
 
 ## 2. Register and obtain the correct API key
 
-1. Register or sign in at [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). The page prepares your **General Application** card automatically.
-2. Use the **General Application** card or a card with **Nano Banana** access. General keys access entitled services; service-specific keys are limited to that service. Check [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) before running the action. If the application balance is low, click **Top Up** on its card.
+1. Register or sign in at [Ace Data Cloud Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). The page prepares your **General Application** card automatically. If the card has no key, select **Create API Key** first.
+2. Use the **General Application** card and confirm your account has **Nano Banana** access. General keys access entitled services; service-specific keys are limited to that service. Check [current pricing](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) before running the action. If the General Application balance is low, click **Top Up** on that card.
 3. Click the copy button beside **API KEY** (marked **1**), or **Manage Keys** marked **2** to create a dedicated key.
 
 ![Copy the API key or open Manage Keys; real redacted screenshot](docs/screenshots/get-api-key-en.png)

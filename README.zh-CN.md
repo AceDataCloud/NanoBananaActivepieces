@@ -14,8 +14,8 @@
 
 ## 2. 注册、登录并获取 API Key
 
-1. 进入 [Ace Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) 注册或登录。页面会自动准备好**通用应用**卡片。
-2. 可使用**通用应用**或具有 **Nano Banana** 权限的专用应用。通用 Key 可访问账号有权使用的服务，专用 Key 只限对应服务。创建前查看[当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。应用余额不足时，点击该应用卡片上的**充值**。
+1. 进入 [Ace Applications](https://platform.acedata.cloud/console/applications?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen) 注册或登录。页面会自动准备好**通用应用**卡片。若卡片尚无 Key，请先选择**创建 API Key**。
+2. 使用**通用应用**卡片，并确认账号具备 **Nano Banana** 权限。通用 Key 可访问账号有权使用的服务，专用 Key 只限对应服务。创建前查看[当前价格](https://platform.acedata.cloud/models?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen)。通用应用余额不足时，点击该卡片上的**充值**。
 3. 点击 **API KEY** 旁标为 **1** 的复制按钮，或 **2** 的 **Manage Keys** 管理独立密钥。
 
 ![复制 Key 或管理密钥：已脱敏真实控制台图](docs/screenshots/get-api-key-en.png)
