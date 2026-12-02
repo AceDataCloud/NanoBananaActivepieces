@@ -1,4 +1,4 @@
-// Snapshot of Ace Data Cloud's Dify plugin API mapping; source revision is documented in README.md.
+// Derived from the Dify mapping and the public API catalog snapshot in test/fixtures.
 export type EndpointSpec = {
   method: string; path: string; operation: string; schema: Record<string, unknown>;
   properties: Record<string, Record<string, unknown>>; parameters?: Array<{ name: string; in: string; required?: boolean; schema?: Record<string, unknown> }>;
@@ -58,6 +58,7 @@ export const endpoints: Record<string, EndpointSpec> = {
         "aspect_ratio": {
           "type": "string",
           "enum": [
+            "auto",
             "1:1",
             "3:2",
             "2:3",
@@ -122,6 +123,7 @@ export const endpoints: Record<string, EndpointSpec> = {
       "aspect_ratio": {
         "type": "string",
         "enum": [
+          "auto",
           "1:1",
           "3:2",
           "2:3",
@@ -217,4 +219,20 @@ export const endpoints: Record<string, EndpointSpec> = {
     ],
     "media_response": false
   }
+};
+
+// Reuse the public image and task schemas while making the operation explicit.
+const image = endpoints.nano_banana_generate_image;
+endpoints.nano_banana_edit_image = {
+  ...image,
+  operation: 'edit',
+  defaults: { model: 'nano-banana-2-lite', resolution: '1K', count: 1 },
+  fixed: { action: 'edit' },
+};
+const task = endpoints.nano_banana_task_retrieve;
+endpoints.nano_banana_tasks_retrieve_batch = {
+  ...task,
+  operation: 'batch',
+  defaults: {},
+  fixed: { action: 'retrieve_batch' },
 };

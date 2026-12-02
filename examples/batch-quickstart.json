@@ -1,0 +1,75 @@
+{
+  "name": "Nano Banana batch lookup",
+  "type": "SHARED",
+  "summary": "",
+  "description": "",
+  "tags": [],
+  "blogUrl": "",
+  "metadata": {
+    "externalId": "nano-banana-batch-20261203"
+  },
+  "author": "Ace Data Cloud",
+  "categories": [],
+  "pieces": [
+    "@activepieces/piece-manual-trigger",
+    "@acedatacloud/piece-nano-banana"
+  ],
+  "flows": [
+    {
+      "displayName": "Nano Banana batch lookup",
+      "trigger": {
+        "name": "trigger",
+        "valid": true,
+        "displayName": "Manual Trigger",
+        "nextAction": {
+          "name": "step_1",
+          "skip": false,
+          "type": "PIECE",
+          "valid": false,
+          "settings": {
+            "input": {
+              "auth": "",
+              "ids": "<first-task-id>\n<second-task-id>"
+            },
+            "pieceName": "@acedatacloud/piece-nano-banana",
+            "actionName": "nano_banana_tasks_retrieve_batch",
+            "sampleData": {},
+            "pieceVersion": "0.1.5",
+            "propertySettings": {
+              "ids": {
+                "type": "MANUAL"
+              }
+            },
+            "errorHandlingOptions": {
+              "retryOnFailure": {
+                "value": false
+              },
+              "continueOnFailure": {
+                "value": false
+              }
+            }
+          },
+          "displayName": "Get Nano Banana tasks",
+          "lastUpdatedDate": "2026-10-12T00:00:00.000Z"
+        },
+        "lastUpdatedDate": "2026-10-12T00:00:00.000Z",
+        "type": "PIECE_TRIGGER",
+        "settings": {
+          "propertySettings": {
+            "markdown": {
+              "type": "MANUAL"
+            }
+          },
+          "pieceName": "@activepieces/piece-manual-trigger",
+          "pieceVersion": "0.0.8",
+          "triggerName": "manual_trigger",
+          "input": {}
+        }
+      },
+      "valid": true,
+      "schemaVersion": "27",
+      "notes": []
+    }
+  ],
+  "status": "PUBLISHED"
+}

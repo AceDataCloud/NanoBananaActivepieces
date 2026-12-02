@@ -18,7 +18,7 @@ type PreparedRequest = {
 };
 
 export type ActionResult = {
-  status: 'pending' | 'succeeded' | 'failed' | 'partial';
+  status: 'pending' | 'succeeded' | 'failed' | 'partial' | 'not_found';
   success: boolean;
   task_id: string;
   trace_id: string;
@@ -112,16 +112,57 @@ function adapt(_service: string, params: Values, _endpoint: EndpointSpec): Value
   return { ...params };
 }
 
+function parseTaskIds(value: unknown): string[] {
+  let items: unknown = value;
+  if (typeof value === 'string') {
+    const text = value.trim();
+    if (text.startsWith('[')) {
+      try { items = JSON.parse(text); } catch { throw new Error('Task IDs must be a JSON array or a list.'); }
+    } else items = text.split(/[,\n]/).map((part) => part.trim()).filter(Boolean);
+  }
+  if (!Array.isArray(items) || items.length < 1 || items.length > 50 ||
+      items.some((item) => typeof item !== 'string' || !item.trim())) {
+    throw new Error('Provide 1 to 50 task IDs.');
+  }
+  const ids = items.map((item) => (item as string).trim());
+  if (ids.some((id, index) => ids.slice(0, index).some((other) => sameTaskId(id, other)))) {
+    throw new Error('Task IDs must be unique.');
+  }
+  return ids;
+}
+
+function validImage(value: unknown): boolean {
+  if (typeof value !== 'string' || !value.trim()) return false;
+  const text = value.trim();
+  const data = /^data:image\/[a-z0-9.+-]+;base64,([a-z0-9+/]+={0,2})$/i.exec(text);
+  if (data) {
+    const encoded = data[1];
+    return encoded.length % 4 === 0 && Buffer.from(encoded, 'base64').length <= 10 * 1024 * 1024;
+  }
+  try {
+    const url = new URL(text);
+    return ['http:', 'https:'].includes(url.protocol) && Boolean(url.hostname) && !url.username && !url.password;
+  } catch { return false; }
+}
+
 function finalize(_service: string, body: Values, endpoint: EndpointSpec): void {
-  if (endpoint.operation !== 'generate') return;
+  if (!['generate', 'edit'].includes(endpoint.operation)) return;
   if (typeof body.prompt !== 'string' || !body.prompt.trim()) throw new Error('A description is required.');
-  if (body.image_urls) throw new Error('This action supports text-to-image only.');
+  if (endpoint.operation === 'generate' && body.image_urls) throw new Error('This action supports text-to-image only.');
+  if (endpoint.operation === 'edit' && (!Array.isArray(body.image_urls) || body.image_urls.length === 0 || !body.image_urls.every(validImage))) {
+    throw new Error('Provide valid HTTP(S) or Base64 reference images, each at most 10 MB.');
+  }
+  if (endpoint.operation === 'edit') body.image_urls = (body.image_urls as string[]).map((value) => value.trim());
+  if (['nano-banana', 'nano-banana:official', 'nano-banana-2-lite', 'nano-banana-2-lite:official'].includes(string(body.model)) && body.resolution !== '1K') {
+    throw new Error('The selected model supports 1K only.');
+  }
 }
 
 export function prepareRequest(tool: string, props: Values): PreparedRequest {
   let endpoint = endpoints[tool];
   if (!endpoint) throw new Error('Unsupported action.');
   const input = Object.fromEntries(Object.entries(props).filter(([, value]) => value !== undefined && value !== null));
+  if (endpoint.operation === 'batch') input.ids = parseTaskIds(input.ids);
   if (endpoint.selector) {
     const choice = string(input.action) || endpoint.selector_default || '';
     const selected = endpoint.selector[choice];
@@ -197,12 +238,13 @@ async function request(token: string, prepared: PreparedRequest): Promise<unknow
   }
 }
 
-function clean(value: unknown): unknown {
-  if (Array.isArray(value)) return value.map(clean);
+function clean(value: unknown, hideMedia = false): unknown {
+  if (Array.isArray(value)) return value.map((child) => clean(child, hideMedia));
   if (value === null || typeof value !== 'object') return value;
   return Object.fromEntries(Object.entries(object(value))
     .filter(([key]) => !sensitiveKeys.has(key.toLowerCase()) && !sensitivePattern.test(key))
-    .map(([key, child]) => [key, key === 'error' && child ? 'Operation failed; inspect its task or trace ID.' : clean(child)]));
+    .filter(([key]) => !hideMedia || !/(^url$|_url$)/i.test(key))
+    .map(([key, child]) => [key, key === 'error' && child ? 'Operation failed; inspect its task or trace ID.' : clean(child, hideMedia)]));
 }
 
 function urls(value: unknown): string[] {
@@ -229,31 +271,53 @@ function states(value: unknown): { states: string[]; errors: boolean } {
 
 export function normalizeResult(body: unknown, taskId: string, options: { retrieved?: boolean; synchronous?: boolean; partialAllowed?: boolean } = {}): ActionResult {
   const envelope = object(body);
-  const unfinished = options.retrieved === true && 'finished_at' in envelope && envelope.finished_at === null;
+  if (options.retrieved && Object.keys(envelope).length === 0) {
+    throw new Error('Task not found. Check the original task ID and its retention window.');
+  }
   const result = parseResponse(options.retrieved && 'response' in envelope ? envelope.response : body);
   const value = object(result);
+  const returnedId = string(envelope.id);
+  const resultId = string(value.task_id);
+  if (options.retrieved && taskId && ((returnedId && !sameTaskId(returnedId, taskId)) || (resultId && !sameTaskId(resultId, taskId)))) {
+    throw new Error('The response did not match the requested original task.');
+  }
+  const envelopeTrace = string(envelope.trace_id);
+  const resultTrace = string(value.trace_id);
+  if (options.retrieved && envelopeTrace && resultTrace && envelopeTrace !== resultTrace) {
+    throw new Error('The response did not match the original task trace.');
+  }
+  const taskRecord = options.retrieved && ('id' in envelope || 'response' in envelope || 'created_at' in envelope || 'finished_at' in envelope);
+  const hasFinish = envelope.finished_at !== undefined && envelope.finished_at !== null && envelope.finished_at !== '';
+  const unfinished = taskRecord && !hasFinish;
   const outerState = string(envelope.status || envelope.state).toLowerCase();
   const inspected = states(result);
   const media = urls(clean(result));
-  const failure = inspected.errors || inspected.states.some((state) => failed.has(state));
-  const explicitPending = unfinished || pending.has(outerState);
-  const terminalStates = inspected.states.length > 0 && inspected.states.every((state) => completed.has(state) || (options.partialAllowed && failed.has(state)));
+  const failure = Boolean(envelope.error) || inspected.errors || inspected.states.some((state) => failed.has(state));
+  const explicitPending = unfinished || pending.has(outerState) || inspected.states.some((state) => pending.has(state));
+  const terminalStates = inspected.states.length === 0 || inspected.states.every((state) => completed.has(state));
   const synchronous = options.synchronous === true && !taskId;
-  const done = !explicitPending && (synchronous || terminalStates || (media.length > 0 && inspected.states.length === 0) || (options.retrieved === true && Boolean(envelope.finished_at) && Boolean(result)));
+  const done = !explicitPending && !failure && media.length > 0 && terminalStates && (synchronous || Boolean(options.retrieved && hasFinish));
+  if (options.retrieved && hasFinish && !explicitPending && !failure && terminalStates && media.length === 0) {
+    throw new Error('The finished task has no final image. Inspect the original task and trace.');
+  }
   let status: ActionResult['status'] = 'pending';
-  if (failure && !explicitPending && !(options.partialAllowed && media.length > 0 && done)) status = 'failed';
-  else if (done && failure) status = 'partial';
-  else if (done && (!taskId || media.length > 0 || options.retrieved)) status = 'succeeded';
+  if (failure && !explicitPending) status = 'failed';
+  else if (done) status = 'succeeded';
   const data = 'data' in value ? value.data : 'content' in value ? value.content : result;
   return {
     status,
     success: status === 'succeeded',
     task_id: taskId,
-    trace_id: string(value.trace_id || envelope.trace_id),
-    media_urls: status === 'succeeded' || status === 'partial' ? media : [],
-    data: clean(data),
-    result: clean(result),
+    trace_id: resultTrace || envelopeTrace,
+    media_urls: status === 'succeeded' ? media : [],
+    data: clean(data, status !== 'succeeded'),
+    result: clean(result, status !== 'succeeded'),
   };
+}
+
+function sameTaskId(a: string, b: string): boolean {
+  const uuid = /^[a-f0-9]{8}(?:-[a-f0-9]{4}){3}-[a-f0-9]{12}$/i;
+  return uuid.test(a) && uuid.test(b) ? a.toLowerCase() === b.toLowerCase() : a === b;
 }
 
 function taskId(body: unknown): string {
@@ -287,12 +351,29 @@ export async function invoke(tool: string, props: Values, token: string): Promis
   const response = await request(token, prepared);
   if (prepared.operation === 'batch') {
     const value = object(response);
-    const items = Array.isArray(response) ? response : Array.isArray(value.items) ? value.items : Array.isArray(value.tasks) ? value.tasks : Array.isArray(value.data) ? value.data : [];
-    const results = items.map((item: unknown) => normalizeResult(item, taskId(item) || string(object(item).id), { retrieved: true, partialAllowed }));
-    const status: ActionResult['status'] = results.some((item: ActionResult) => item.status === 'pending') ? 'pending' : results.some((item: ActionResult) => item.status === 'failed') ? 'failed' : results.some((item: ActionResult) => item.status === 'partial') ? 'partial' : 'succeeded';
+    const items = Array.isArray(response) ? response : Array.isArray(value.items) ? value.items : Array.isArray(value.tasks) ? value.tasks : Array.isArray(value.data) ? value.data : null;
+    if (!items) throw new Error('The batch response did not contain a task list.');
+    const ids = parseTaskIds(props.ids);
+    const matched: Array<{ id: string; item: unknown }> = [];
+    for (const item of items) {
+      if (item === null) continue;
+      const id = string(object(item).id) || taskId(item);
+      if (!id || !ids.some((requested) => sameTaskId(requested, id)) || matched.some((entry) => sameTaskId(entry.id, id))) {
+        throw new Error('The batch response did not match the requested original tasks.');
+      }
+      matched.push({ id, item });
+    }
+    const results = ids.map((id) => {
+      const entry = matched.find((candidate) => sameTaskId(candidate.id, id));
+      return entry ? normalizeResult(entry.item, id, { retrieved: true, partialAllowed }) :
+        { status: 'not_found' as const, success: false, task_id: id, trace_id: '', media_urls: [], data: null, result: null };
+    });
+    const status: ActionResult['status'] = results.every((item) => item.status === 'succeeded') ? 'succeeded' :
+      results.some((item) => item.status === 'pending') ? 'pending' :
+      results.every((item) => item.status === 'failed') ? 'failed' : 'partial';
     return { status, success: status === 'succeeded', task_id: '', trace_id: '', media_urls: results.flatMap((item: ActionResult) => item.media_urls), data: results, result: { items: results } };
   }
   const id = taskId(response);
-  if (prepared.asynchronous && !id && urls(response).length === 0) throw new Error('No task ID or completed result was returned. Inspect request history before submitting again.');
+  if (prepared.asynchronous && !id) throw new Error('No task ID was returned. Inspect request history before submitting again.');
   return normalizeResult(response, id, { synchronous: !prepared.asynchronous, partialAllowed });
 }

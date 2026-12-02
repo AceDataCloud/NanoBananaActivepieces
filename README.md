@@ -1,12 +1,12 @@
 # Nano Banana for Activepieces
 
-Create Nano Banana images with Ace Data Cloud, then query the **same task ID**. This is an independent Ace integration, not an official Nano Banana product. [中文指南](README.zh-CN.md)
+Create or edit Nano Banana images with Ace Data Cloud, then query the **same task ID**. This is an independent Ace integration, not an official Nano Banana product. [中文指南](README.zh-CN.md)
 
 **Release state (2026-10-19):** [`@acedatacloud/piece-nano-banana@0.1.0`](https://www.npmjs.com/package/@acedatacloud/piece-nano-banana/v/0.1.0) is published with provenance. Its public registry artifact and clean npm installation were verified. All seven Ace Pieces, including Nano Banana, also passed registry installation and credential-free quickstart import in official CE 0.92.3 ([validation receipt](https://github.com/AceDataCloud/SunoActivepieces/actions/runs/39173846837)), using server APIs without keys or action execution. Shared-catalog acceptance is still pending: this package is not automatically searchable in every Activepieces instance.
 
 ## 1. Install the released package
 
-[Activepieces community publication guide](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community). For Activepieces CE 0.92.2+, a platform administrator uses **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry** and enters `@acedatacloud/piece-nano-banana` with the published version (this release targets `0.1.4`). Once installed, search **Nano Banana** in a flow, confirm the **Nano Banana** name and icon, then choose **Create Nano Banana task** or **Get Nano Banana task**.
+[Activepieces community publication guide](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community). For Activepieces CE 0.92.2+, a platform administrator uses **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry** and enters `@acedatacloud/piece-nano-banana` with the published version (this source targets `0.1.5`). Once installed, search **Nano Banana** in a flow and confirm its name and icon. The four actions create, edit, retrieve one task and retrieve a batch of tasks.
 
 ![Official Activepieces custom-piece installation dialog](docs/screenshots/install-piece.png)
 
@@ -28,12 +28,24 @@ These redacted Ace console screenshots are reused from the fixed source listed i
 
 ## 3. First flow and result
 
-1. Import [the credential-free quickstart](examples/quickstart.json). It has Manual Trigger → Create Nano Banana task → Get Nano Banana task. The target instance also needs official `@activepieces/piece-manual-trigger@0.0.8`.
+1. Import [the credential-free quickstart](https://raw.githubusercontent.com/AceDataCloud/NanoBananaActivepieces/main/examples/quickstart.json). It has Manual Trigger → Create Nano Banana task → Get Nano Banana task. The target instance also needs official `@activepieces/piece-manual-trigger@0.0.8`.
 2. Select your own connection in both actions. Start with model `nano-banana-2-lite` and one image, 1K, 1:1. Review current price; these are sample inputs, not a price guarantee.
 3. Run creation **once**, save `task_id`. Lookup maps that output automatically. If `pending`, wait and repeat only **Get Nano Banana task** using the same ID. Keep creation outside repeated polling.
 4. Use `media_urls` only after `status=succeeded` and `success=true`; a pending preview is not final. Confirm one creation request and Credits deduction in [request history](https://platform.acedata.cloud/console/usages?utm_source=opensource&utm_medium=referral&utm_campaign=evergreen). Task lookup does not create another item.
 
-The first version exposes text-to-image only; image editing is not exposed yet. HTTP creation retries and template step retries are disabled. On creation timeout or 5xx inspect history before another submission; the task might already exist. No paid request was made during source validation.
+## 4. Edit a reference image
+
+Select **Edit Nano Banana image**, enter the edit instructions, then provide one or more accessible HTTP(S) image URLs or Base64 `data:image/...;base64,...` values, one per line or as a JSON array. Each image must be at most 10 MB. Use only material you are authorized to edit. The [credential-free edit example](https://raw.githubusercontent.com/AceDataCloud/NanoBananaActivepieces/main/examples/edit-quickstart.json) includes a placeholder: replace it with your own reference before running and select your own connection.
+
+Leave **Aspect ratio** empty to use the closest supported ratio of the first reference; choose `auto` or a specific ratio explicitly if desired. All nine current API models are selectable, including separately priced `:official` variants. Nano Banana and Nano Banana 2 Lite, including their official variants, support **1K only**; Nano Banana 2, 2.1 and Pro also support 2K and 4K. Count is 1–4, and pricing can vary by model and resolution.
+
+Submit the edit once, save `task_id` and query it with **Get Nano Banana task** until it completes. HTTP submission retries and the example step's retries are disabled. On a submission timeout, 5xx or missing task ID, inspect request history before trying again. A missing or mismatched task or a finished response without an image is reported as an error. Pending preview URLs are withheld from `data`, `result` and `media_urls`.
+
+## 5. Query several existing tasks
+
+**Get Nano Banana tasks** accepts 1–50 unique IDs, separated by commas or newlines, or as a JSON array. It makes one read-only batch request and returns results in the requested order; an ID absent from the response has `status: not_found`. A pending task remains pending, and final URLs are exposed only for completed tasks. The [batch example](https://raw.githubusercontent.com/AceDataCloud/NanoBananaActivepieces/main/examples/batch-quickstart.json) contains placeholders and an empty connection; replace the IDs before use.
+
+Reference URLs and inline image data are part of the action input and may be retained by your Activepieces flow or run history; protect them accordingly. No paid request was made during source validation.
 
 ## Troubleshooting and privacy
 
