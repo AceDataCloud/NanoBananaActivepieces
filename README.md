@@ -6,7 +6,7 @@ Create Nano Banana images with Ace Data Cloud, then query the **same task ID**. 
 
 ## 1. Install the released package
 
-[Activepieces community publication guide](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community). For Activepieces CE 0.92.2+, a platform administrator uses **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry** and enters `@acedatacloud/piece-nano-banana` with version `0.1.3`. Once installed, search **Nano Banana** in a flow, confirm **Nano Banana** and the Ace logo, then choose **Create Nano Banana task** or **Get Nano Banana task**.
+[Activepieces community publication guide](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community). For Activepieces CE 0.92.2+, a platform administrator uses **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry** and enters `@acedatacloud/piece-nano-banana` with the published version (this release targets `0.1.4`). Once installed, search **Nano Banana** in a flow, confirm the **Nano Banana** name and icon, then choose **Create Nano Banana task** or **Get Nano Banana task**.
 
 ![Official Activepieces custom-piece installation dialog](docs/screenshots/install-piece.png)
 
