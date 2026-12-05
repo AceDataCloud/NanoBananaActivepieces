@@ -24,7 +24,10 @@ export type ActionResult = {
   media_urls: string[];
   data: unknown;
   result: unknown;
+  error?: { code: string; message: string };
 };
+
+const MAX_IMAGE_REQUEST_BYTES = 45 * 1024 * 1024;
 
 const ajv = new Ajv2020({ strict: false, allErrors: false });
 const completed = new Set(['complete', 'completed', 'succeeded', 'succeed', 'success', 'finished']);
@@ -197,6 +200,9 @@ export function prepareRequest(tool: string, props: Values): PreparedRequest {
   }
   finalize(serviceName, body, endpoint);
   checkSchema(body, endpoint.schema, 'parameters');
+  if (['generate', 'edit'].includes(endpoint.operation) && Buffer.byteLength(JSON.stringify(body), 'utf8') > MAX_IMAGE_REQUEST_BYTES) {
+    throw new Error('The encoded request exceeds 45 MiB. Reduce the input size or use accessible image URLs.');
+  }
   if (endpoint.destructive || ['delete', 'archive'].includes(string(body.action))) {
     if (params.confirm !== true) throw new Error('Set Confirm to true for deletion or archive.');
   }
@@ -268,7 +274,7 @@ function states(value: unknown): { states: string[]; errors: boolean } {
   };
 }
 
-export function normalizeResult(body: unknown, taskId: string, options: { retrieved?: boolean; synchronous?: boolean; partialAllowed?: boolean } = {}): ActionResult {
+export function normalizeResult(body: unknown, taskId: string, options: { retrieved?: boolean; synchronous?: boolean; partialAllowed?: boolean; missingImageAsFailure?: boolean } = {}): ActionResult {
   const envelope = object(body);
   if (options.retrieved && Object.keys(envelope).length === 0) {
     throw new Error('Task not found. Check the original task ID and its retention window.');
@@ -296,11 +302,12 @@ export function normalizeResult(body: unknown, taskId: string, options: { retrie
   const terminalStates = inspected.states.length === 0 || inspected.states.every((state) => completed.has(state));
   const synchronous = options.synchronous === true && !taskId;
   const done = !explicitPending && !failure && media.length > 0 && terminalStates && (synchronous || Boolean(options.retrieved && hasFinish));
-  if (options.retrieved && hasFinish && !explicitPending && !failure && terminalStates && media.length === 0) {
+  const missingImage = Boolean(options.retrieved && hasFinish && !explicitPending && !failure && terminalStates && media.length === 0);
+  if (missingImage && !options.missingImageAsFailure) {
     throw new Error('The finished task has no final image. Inspect the original task and trace.');
   }
   let status: ActionResult['status'] = 'pending';
-  if (failure && !explicitPending) status = 'failed';
+  if ((failure && !explicitPending) || missingImage) status = 'failed';
   else if (done) status = 'succeeded';
   const data = 'data' in value ? value.data : 'content' in value ? value.content : result;
   return {
@@ -309,9 +316,42 @@ export function normalizeResult(body: unknown, taskId: string, options: { retrie
     task_id: taskId,
     trace_id: resultTrace || envelopeTrace,
     media_urls: status === 'succeeded' ? media : [],
-    data: clean(data, status !== 'succeeded'),
-    result: clean(result, status !== 'succeeded'),
+    data: missingImage ? null : clean(data, status !== 'succeeded'),
+    result: missingImage ? null : clean(result, status !== 'succeeded'),
+    ...(missingImage ? { error: { code: 'missing_image', message: 'The finished task did not return an image.' } } : {}),
   };
+}
+
+// Only expose public, documented error codes; task payloads can contain private
+// provider details. Unknown codes remain failures with a safe generic reason.
+function batchFailureReason(item: unknown): { code: string; message: string } {
+  const publicReasons: Record<string, string> = {
+    token_mismatched: 'The API key is not permitted for this API.',
+    api_not_implemented: 'This API is not available.',
+    disabled: 'The API or service is disabled.',
+    bad_request: 'The request parameters were rejected.',
+    no_token: 'An API key is required.',
+    invalid_token: 'The API key is invalid.',
+    token_expired: 'The API key has expired.',
+    forbidden: 'The request was refused by the service.',
+    no_api: 'The API is unavailable.',
+    request_too_large: 'The request was too large.',
+    too_many_requests: 'The service rate limit was exceeded.',
+    timeout: 'The task timed out.',
+    content_moderation: 'The request was blocked by content safety checks.',
+    api_error: 'The service reported an error.',
+  };
+  const envelope = object(item);
+  const response = object(parseResponse('response' in envelope ? envelope.response : item));
+  const nested = Array.isArray(response.data) ? response.data.map((value) => object(value).error) : [];
+  for (const candidate of [response.error, envelope.error, ...nested]) {
+    const code = string(object(candidate).code);
+    if (Object.prototype.hasOwnProperty.call(publicReasons, code)) return { code, message: publicReasons[code] };
+  }
+  const state = string(response.state || response.status || envelope.state || envelope.status).toLowerCase();
+  if (state === 'cancelled' || state === 'canceled') return { code: 'cancelled', message: 'The task was cancelled.' };
+  if (state === 'rejected') return { code: 'rejected', message: 'The task was rejected.' };
+  return { code: 'task_failed', message: 'The task failed. Inspect its task and trace ID.' };
 }
 
 function sameTaskId(a: string, b: string): boolean {
@@ -364,8 +404,10 @@ export async function invoke(tool: string, props: Values, token: string): Promis
     }
     const results = ids.map((id) => {
       const entry = matched.find((candidate) => sameTaskId(candidate.id, id));
-      return entry ? normalizeResult(entry.item, id, { retrieved: true, partialAllowed }) :
-        { status: 'not_found' as const, success: false, task_id: id, trace_id: '', media_urls: [], data: null, result: null };
+      if (!entry) return { status: 'not_found' as const, success: false, task_id: id, trace_id: '', media_urls: [], data: null, result: null,
+        error: { code: 'not_found', message: 'Task not found. Check the original task ID and retention window.' } };
+      const result = normalizeResult(entry.item, id, { retrieved: true, partialAllowed, missingImageAsFailure: true });
+      return result.status === 'failed' && !result.error ? { ...result, error: batchFailureReason(entry.item) } : result;
     });
     const status: ActionResult['status'] = results.every((item) => item.status === 'succeeded') ? 'succeeded' :
       results.some((item) => item.status === 'pending') ? 'pending' :

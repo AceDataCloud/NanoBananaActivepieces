@@ -1,6 +1,6 @@
 {
   "name": "@acedatacloud/piece-nano-banana",
-  "version": "0.1.6",
+  "version": "0.1.7",
   "description": "Nano Banana image generation, editing and task lookup through Ace Data Cloud for Activepieces",
   "type": "commonjs",
   "main": "./dist/src/index.js",
