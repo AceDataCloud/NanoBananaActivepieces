@@ -441,7 +441,11 @@
             "trace_id": "",
             "media_urls": [],
             "data": null,
-            "result": null
+            "result": null,
+            "error": {
+              "code": "not_found",
+              "message": "Task not found. Check the original task ID and retention window."
+            }
           }
         ],
         "result": {
@@ -491,7 +495,11 @@
               "trace_id": "",
               "media_urls": [],
               "data": null,
-              "result": null
+              "result": null,
+              "error": {
+                "code": "not_found",
+                "message": "Task not found. Check the original task ID and retention window."
+              }
             }
           ]
         }
@@ -715,6 +723,291 @@
       },
       "expected": null,
       "error": "429"
+    },
+    {
+      "name": "batch_terminal_anomaly",
+      "action": "nano_banana_tasks_retrieve_batch",
+      "input": {
+        "ids": "good,empty,blocked,missing-2"
+      },
+      "route": "/nano-banana/tasks",
+      "request": {
+        "action": "retrieve_batch",
+        "ids": [
+          "good",
+          "empty",
+          "blocked",
+          "missing-2"
+        ]
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "items": [
+            {
+              "id": "empty",
+              "trace_id": "empty-trace",
+              "finished_at": 1,
+              "response": {
+                "task_id": "empty",
+                "trace_id": "empty-trace",
+                "success": true,
+                "data": []
+              }
+            },
+            {
+              "id": "blocked",
+              "trace_id": "blocked-trace",
+              "finished_at": 1,
+              "response": {
+                "task_id": "blocked",
+                "trace_id": "blocked-trace",
+                "success": false,
+                "error": {
+                  "code": "forbidden",
+                  "message": "fixture-private upstream detail"
+                }
+              }
+            },
+            {
+              "id": "good",
+              "trace_id": "good-trace",
+              "finished_at": 1,
+              "response": {
+                "task_id": "good",
+                "trace_id": "good-trace",
+                "success": true,
+                "data": [
+                  {
+                    "image_url": "https://example.test/good.png"
+                  }
+                ]
+              }
+            }
+          ]
+        }
+      },
+      "expected": {
+        "status": "partial",
+        "success": false,
+        "task_id": "",
+        "trace_id": "",
+        "media_urls": [
+          "https://example.test/good.png"
+        ],
+        "data": [
+          {
+            "status": "succeeded",
+            "success": true,
+            "task_id": "good",
+            "trace_id": "good-trace",
+            "media_urls": [
+              "https://example.test/good.png"
+            ],
+            "data": [
+              {
+                "image_url": "https://example.test/good.png"
+              }
+            ],
+            "result": {
+              "task_id": "good",
+              "trace_id": "good-trace",
+              "success": true,
+              "data": [
+                {
+                  "image_url": "https://example.test/good.png"
+                }
+              ]
+            }
+          },
+          {
+            "status": "failed",
+            "success": false,
+            "task_id": "empty",
+            "trace_id": "empty-trace",
+            "media_urls": [],
+            "data": null,
+            "result": null,
+            "error": {
+              "code": "missing_image",
+              "message": "The finished task did not return an image."
+            }
+          },
+          {
+            "status": "failed",
+            "success": false,
+            "task_id": "blocked",
+            "trace_id": "blocked-trace",
+            "media_urls": [],
+            "data": {
+              "task_id": "blocked",
+              "trace_id": "blocked-trace",
+              "success": false,
+              "error": "Operation failed; inspect its task or trace ID."
+            },
+            "result": {
+              "task_id": "blocked",
+              "trace_id": "blocked-trace",
+              "success": false,
+              "error": "Operation failed; inspect its task or trace ID."
+            },
+            "error": {
+              "code": "forbidden",
+              "message": "The request was refused by the service."
+            }
+          },
+          {
+            "status": "not_found",
+            "success": false,
+            "task_id": "missing-2",
+            "trace_id": "",
+            "media_urls": [],
+            "data": null,
+            "result": null,
+            "error": {
+              "code": "not_found",
+              "message": "Task not found. Check the original task ID and retention window."
+            }
+          }
+        ],
+        "result": {
+          "items": [
+            {
+              "status": "succeeded",
+              "success": true,
+              "task_id": "good",
+              "trace_id": "good-trace",
+              "media_urls": [
+                "https://example.test/good.png"
+              ],
+              "data": [
+                {
+                  "image_url": "https://example.test/good.png"
+                }
+              ],
+              "result": {
+                "task_id": "good",
+                "trace_id": "good-trace",
+                "success": true,
+                "data": [
+                  {
+                    "image_url": "https://example.test/good.png"
+                  }
+                ]
+              }
+            },
+            {
+              "status": "failed",
+              "success": false,
+              "task_id": "empty",
+              "trace_id": "empty-trace",
+              "media_urls": [],
+              "data": null,
+              "result": null,
+              "error": {
+                "code": "missing_image",
+                "message": "The finished task did not return an image."
+              }
+            },
+            {
+              "status": "failed",
+              "success": false,
+              "task_id": "blocked",
+              "trace_id": "blocked-trace",
+              "media_urls": [],
+              "data": {
+                "task_id": "blocked",
+                "trace_id": "blocked-trace",
+                "success": false,
+                "error": "Operation failed; inspect its task or trace ID."
+              },
+              "result": {
+                "task_id": "blocked",
+                "trace_id": "blocked-trace",
+                "success": false,
+                "error": "Operation failed; inspect its task or trace ID."
+              },
+              "error": {
+                "code": "forbidden",
+                "message": "The request was refused by the service."
+              }
+            },
+            {
+              "status": "not_found",
+              "success": false,
+              "task_id": "missing-2",
+              "trace_id": "",
+              "media_urls": [],
+              "data": null,
+              "result": null,
+              "error": {
+                "code": "not_found",
+                "message": "Task not found. Check the original task ID and retention window."
+              }
+            }
+          ]
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "edit_original_official_1k_default_ratio",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Preserve portrait",
+        "image_urls": "https://example.test/portrait.png",
+        "model": "nano-banana:official",
+        "count": 1,
+        "resolution": "1K"
+      },
+      "route": "/nano-banana/images",
+      "request": {
+        "action": "edit",
+        "model": "nano-banana:official",
+        "prompt": "Preserve portrait",
+        "image_urls": [
+          "https://example.test/portrait.png"
+        ],
+        "count": 1,
+        "resolution": "1K",
+        "async": true
+      },
+      "response": {
+        "status": 200,
+        "body": {
+          "task_id": "portrait-task"
+        }
+      },
+      "expected": {
+        "status": "pending",
+        "success": false,
+        "task_id": "portrait-task",
+        "trace_id": "",
+        "media_urls": [],
+        "data": {
+          "task_id": "portrait-task"
+        },
+        "result": {
+          "task_id": "portrait-task"
+        }
+      },
+      "error": null
+    },
+    {
+      "name": "edit_lite_official_2k",
+      "action": "nano_banana_edit_image",
+      "input": {
+        "prompt": "Edit",
+        "image_urls": "https://example.test/a.png",
+        "model": "nano-banana-2-lite:official",
+        "count": 1,
+        "resolution": "2K"
+      },
+      "route": null,
+      "request": null,
+      "response": null,
+      "expected": null,
+      "error": "1K only"
     }
   ]
 }

@@ -2,11 +2,13 @@
 
 通过 Ace Data Cloud 创建或编辑 Nano Banana 图片，并按**同一任务 ID**查询。这是 Ace 提供的独立集成，不冒充 Nano Banana 官方产品。[English](README.md)
 
-**2026-10-19 状态：**[`@acedatacloud/piece-nano-banana@0.1.0`](https://www.npmjs.com/package/@acedatacloud/piece-nano-banana/v/0.1.0) 已正式发布并带 provenance，公开 registry 包和普通 npm 安装已核验。包括 Nano Banana 在内的七个 Ace Piece 均通过官方 CE 0.92.3 的 registry 安装与无密钥 quickstart 导入（[验证回执](https://github.com/AceDataCloud/SunoActivepieces/actions/runs/39173846837)）；使用服务端 API，没有填 Key 或执行动作。官方共享目录仍待接受，不会因 npm 发布自动出现在所有实例的搜索结果中。
+**发布状态：**[`@acedatacloud/piece-nano-banana@0.1.6`](https://www.npmjs.com/package/@acedatacloud/piece-nano-banana/v/0.1.6) 已发布，正式包和隔离 CE 安装已验证（[回执](https://github.com/AceDataCloud/NanoBananaActivepieces/actions/runs/46997207279)）。当前源码目标为 0.1.7，可能尚未发布；官方共享目录仍待接受。
 
 ## 1. 官方安装入口与实例安装
 
-参照 [Activepieces 官方社区发布文档](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community)。CE 0.92.2+ 管理员进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，输入包名与已发布版本（本源码目标为 `0.1.6`）。安装后搜索 **Nano Banana**，核对名称、图标及创建、编辑、单查、批查四个动作。
+参照 [Activepieces 官方社区发布文档](https://www.activepieces.com/docs/build-pieces/sharing-pieces/community)。CE 0.92.2+ 管理员进入 **Platform Admin → Catalogue → Pieces → Install Piece → NPM Registry**，输入包名与 [npm 上已发布的版本](https://www.npmjs.com/package/@acedatacloud/piece-nano-banana)。安装后搜索 **Nano Banana**，核对名称、图标及创建、编辑、单查、批查四个动作。
+
+`main` 中的示例对应 0.1.7。该版本发布前，请配合已发布的 0.1.6 使用 [0.1.6 示例](https://github.com/AceDataCloud/NanoBananaActivepieces/tree/v0.1.6/examples)。
 
 ![官方文档中的安装弹窗，仅作界面参考](docs/screenshots/install-piece.png)
 
@@ -37,13 +39,15 @@
 
 选择 **Edit Nano Banana image**，填写编辑描述和一张或多张 HTTP(S) 图片地址，或 `data:image/...;base64,...` 数据；每行一项或填写 JSON 数组，每张不超过 10 MB。仅使用有权编辑的素材。[无密钥编辑示例](https://raw.githubusercontent.com/AceDataCloud/NanoBananaActivepieces/main/examples/edit-quickstart.json)中的地址是占位符，运行前换成自己的参考图并选择连接。
 
+0.1.7 限制完整编码后的 JSON 请求不超过 45 MiB，包含 Base64 编码增加的体积和文本字段；超限时请缩小输入或使用可访问的图片 URL。
+
 **Aspect ratio** 留空时采用最接近首张参考图的受支持比例，也可选 `auto` 或具体比例。九个公开模型均可选，`:official` 版本价格可能不同；Nano Banana 与 Nano Banana 2 Lite（含 official）仅支持 1K，其余 Nano Banana 2、2.1、Pro 支持 1K/2K/4K。生成数量为 1–4，价格可能随模型和分辨率变化。
 
 编辑只提交一次，保存返回的 `task_id`，用 **Get Nano Banana task** 查询至完成。超时、5xx 或未返回任务 ID 时先查请求历史。任务不存在、返回 ID 不符或已完成却没有图片时会报错；未完成的预览链接不会出现在 `data`、`result` 或 `media_urls`。HTTP 提交与示例动作均不自动重试。
 
 ## 5. 批量查询
 
-**Get Nano Banana tasks** 支持一次查询 1–50 个不同的原任务 ID，按逗号、换行或 JSON 数组输入。返回顺序与输入一致；没查到的 ID 标记 `not_found`，每个任务分别显示状态，仅完成的任务显示最终链接。[批量查询示例](https://raw.githubusercontent.com/AceDataCloud/NanoBananaActivepieces/main/examples/batch-quickstart.json)不含连接，使用前替换占位 ID。
+**Get Nano Banana tasks** 支持一次查询 1–50 个不同的原任务 ID，按逗号、换行或 JSON 数组输入。返回顺序与输入一致；没查到的 ID 标记 `not_found`。0.1.7 中，已完成但没有图片的任务单独标记失败及 `error.code: missing_image`，其他任务结果不丢失；已知公开错误码也按任务返回。未完成的任务保持 pending，仅完成的任务显示最终链接。[批量查询示例](https://raw.githubusercontent.com/AceDataCloud/NanoBananaActivepieces/main/examples/batch-quickstart.json)不含连接，使用前替换占位 ID。
 
 参考地址和内联图片数据属于动作输入，可能保留在 Activepieces 流程或运行记录中，请注意保护。源码测试未发付费请求。401/403 核 Key/权限，400 核模型参数，429 降并发；提交超时/5xx 先查记录，避免重复计费。
 
