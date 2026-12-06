@@ -24,9 +24,7 @@ The screenshot is an official Activepieces documentation reference retrieved on 
 
 4. For a dedicated key, choose **Manage Keys → Create**, name it `Activepieces Nano Banana`, set expiry and usage limits as needed. If **Allowed APIs** is enabled, include `/nano-banana/images` and `/nano-banana/tasks`. Copy the created key.
 
-![Create a dedicated API key; real redacted screenshot](docs/screenshots/create-api-key-en.png)
-
-These redacted Ace console screenshots are reused from the fixed source listed in [image provenance](docs/screenshots/source.json); they are not evidence of a new service request. Paste only the raw key into the Activepieces **Connection → Ace Data Cloud API key** field, without `Bearer `. A `platform-...` management token is not a generation API key. Never include credentials in exported flows.
+This redacted Ace console screenshot is reused from the fixed source listed in [image provenance](docs/screenshots/source.json); it is not evidence of a new service request. Paste only the raw key into the Activepieces **Connection → Ace Data Cloud API key** field, without `Bearer `. A `platform-...` management token is not a generation API key. Never include credentials in exported flows.
 
 ## 3. First flow and result
 

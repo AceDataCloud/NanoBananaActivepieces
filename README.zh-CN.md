@@ -24,8 +24,6 @@
 
 4. 如需独立密钥，选择 **Manage Keys → Create**，命名 `Activepieces Nano Banana`，按需设置有效期与用量限制；启用 Allowed APIs 时同时包含 `/nano-banana/images` 与 `/nano-banana/tasks`，创建后复制。
 
-![创建独立 Key：已脱敏真实控制台图](docs/screenshots/create-api-key-en.png)
-
 截图沿用固定版本 Ace 控制台原图，[来源与边界](docs/screenshots/source.json)保留，不含可用凭据，也不证明本服务新调用。Activepieces 的 **Connection → Ace Data Cloud API key** 只粘贴 Key 本身，不加 `Bearer `；`platform-...` 管理 Token 不能用于生成。不要把 Key 写进流程导出。
 
 ## 3. 首用与异步结果
